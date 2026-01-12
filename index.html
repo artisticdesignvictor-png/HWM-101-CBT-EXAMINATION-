@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>HWM 101 - Hydrology & Water Resources Management CBT</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #a1e4ff 0%, #7ed0ff 50%, #4bb8ff 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #1a3c5e;
+    }
+
+    .container {
+      background: rgba(255,255,255,0.97);
+      border-radius: 24px;
+      box-shadow: 0 20px 50px rgba(0,100,200,0.25);
+      padding: 40px 30px;
+      width: 94%;
+      max-width: 740px;
+      text-align: center;
+      position: relative;
+      min-height: 620px;
+    }
+
+    h1 { color: #0060c0; font-size: 2.3rem; margin-bottom: 10px; }
+    .subtitle { color: #2c7dd4; font-size: 1.1rem; margin-bottom: 25px; }
+
+    /* Persistent Footer */
+    .footer {
+      position: absolute;
+      bottom: 12px;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-size: 0.9rem;
+      color: #5f7a8c;
+    }
+    .footer strong { color: #0060c0; font-weight: 600; }
+
+    /* Start Screen */
+    #start-screen input {
+      width: 100%;
+      max-width: 500px;
+      padding: 16px;
+      font-size: 1.25rem;
+      border: 2px solid #74b9ff;
+      border-radius: 12px;
+      margin: 20px 0;
+      outline: none;
+    }
+    #start-screen input:focus { border-color: #0984e3; box-shadow: 0 0 0 4px rgba(9,132,227,0.2); }
+
+    .btn {
+      background: #0984e3;
+      color: white;
+      border: none;
+      padding: 16px 45px;
+      font-size: 1.25rem;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.3s;
+      margin: 12px;
+    }
+    .btn:hover { background: #0652dd; transform: translateY(-2px); }
+    .btn:disabled { background: #b2bec3; cursor: not-allowed; }
+
+    /* Quiz Screen */
+    .timer {
+      font-size: 2.6rem;
+      font-weight: bold;
+      color: #e84118;
+      background: rgba(255,245,245,0.9);
+      padding: 12px 30px;
+      border-radius: 16px;
+      display: inline-block;
+      margin: 15px 0 20px;
+      box-shadow: 0 4px 12px rgba(232,65,24,0.25);
+    }
+    .timer.warning { color: #c0392b; background: #ffebee; }
+
+    .question-num { color: #0060c0; font-size: 1.35rem; font-weight: 600; margin-bottom: 12px; }
+    .question { font-size: 1.35rem; line-height: 1.5; font-weight: 600; margin: 20px 0 30px; color: #1e272e; }
+
+    .options { display: flex; flex-direction: column; gap: 14px; margin-bottom: 30px; }
+    .option {
+      background: #f5f9ff;
+      border: 2px solid #d4e9ff;
+      padding: 18px 22px;
+      border-radius: 12px;
+      text-align: left;
+      cursor: pointer;
+      font-size: 1.1rem;
+      transition: all 0.25s;
+    }
+    .option:hover { background: #e3f2ff; border-color: #74b9ff; }
+    .option.selected { background: #0984e3; color: white; border-color: #0652dd; }
+    .option-letter { font-weight: bold; margin-right: 12px; display: inline-block; width: 28px; }
+
+    .nav-buttons { display: flex; justify-content: space-between; margin-top: 25px; }
+
+    /* Result Screen */
+    #result { display: none; padding: 40px 30px; }
+    .score { font-size: 3.5rem; font-weight: 700; margin: 25px 0; }
+    .good { color: #27ae60; }
+    .average { color: #f39c12; }
+    .poor { color: #e74c3c; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- Start Screen -->
+  <div id="start-screen">
+    <h1>HWM 101 CBT EXAM</h1>
+    <p class="subtitle">Hydrology and Water Resources Management</p>
+    <p style="font-size:1.15rem; color:#34495e; margin:15px 0;">50 Questions • 10 Minutes</p>
+    <input type="text" id="candidateName" placeholder="Enter your Full Name" required autofocus />
+    <div>
+      <button class="btn" id="startBtn">Start Exam</button>
+    </div>
+    <div class="footer">Built by <strong>VICTOR ARTISTIC DESIGN</strong></div>
+  </div>
+
+  <!-- Quiz Screen -->
+  <div id="quiz-screen" style="display:none;">
+    <div class="timer" id="timer">10:00</div>
+    <div class="question-num" id="qNum"></div>
+    <div class="question" id="questionText"></div>
+    <div class="options" id="options"></div>
+    <div class="nav-buttons">
+      <button class="btn" id="prevBtn">← Previous</button>
+      <button class="btn" id="nextBtn">Next →</button>
+    </div>
+    <div class="footer">Built by <strong>VICTOR ARTISTIC DESIGN</strong></div>
+  </div>
+
+  <!-- Result Screen -->
+  <div id="result">
+    <h1>Exam Completed!</h1>
+    <p style="font-size:1.4rem; margin:20px 0;">Candidate: <strong id="resultName"></strong></p>
+    <div class="score" id="scoreText"></div>
+    <p id="message" style="font-size:1.6rem; margin:25px 0;"></p>
+    <p style="font-size:1.25rem; color:#34495e;">Time used: <span id="timeUsed"></span></p>
+    <div class="footer">Built by <strong>VICTOR ARTISTIC DESIGN</strong></div>
+  </div>
+
+</div>
+
+<script>
+const questions = [
+  {question: "Which of the following statements best describes the importance of water to life on Earth?", options: ["A. Water is only for drinking", "B. Water supports life, climate balance, and economic activities", "C. Water is not important for climate", "D. Water has no economic value"], correct: 1},
+  {question: "Approximately what percentage of Earth’s total water is freshwater?", options: ["A. 97.5%", "B. 50%", "C. 2.5%", "D. 10%"], correct: 2},
+  {question: "Which of the following is NOT a type of surface water?", options: ["A. River", "B. Lake", "C. Aquifer", "D. Reservoir"], correct: 2},
+  {question: "Groundwater is stored in _______.", options: ["A. Rivers", "B. Aquifers", "C. Clouds", "D. Oceans"], correct: 1},
+  {question: "Which of these technologies is used to extract water from the air?", options: ["A. Boreholes", "B. Atmospheric Water Generators (AWGs)", "C. Dams", "D. Wells"], correct: 1},
+  {question: "Which region of the world generally has abundant rainfall and river networks?", options: ["A. Deserts", "B. Near the equator", "C. Polar regions", "D. Mountains only"], correct: 1},
+  {question: "Water pollution caused by excess fertilizers and pesticides is known as:", options: ["A. Industrial waste", "B. Agricultural runoff", "C. Oil spill", "D. Plastic pollution"], correct: 1},
+  {question: "Which of these diseases is waterborne?", options: ["A. Malaria", "B. Cholera", "C. Flu", "D. COVID-19"], correct: 1},
+  {question: "What is the main cause of algal blooms in water bodies?", options: ["A. Low nutrients", "B. Excess nutrients in water", "C. High temperature only", "D. Fish overpopulation"], correct: 1},
+  {question: "Which of the following statements about groundwater is TRUE?", options: ["A. It is always polluted", "B. It is only for industry", "C. It supports drinking and agriculture", "D. It is surface water"], correct: 2},
+  {question: "What is gender?", options: ["A. Biological difference", "B. A social and cultural construct defining roles of men and women", "C. Only for women", "D. Fixed and unchangeable"], correct: 1},
+  {question: "Which of these statements is TRUE about gender roles?", options: ["A. They are the same everywhere", "B. They are fixed", "C. They vary across cultures and can change over time", "D. They only affect men"], correct: 2},
+  {question: "What are the three main categories of gender roles?", options: ["A. Productive, reproductive, and community/social roles", "B. Physical, mental, emotional", "C. Economic only", "D. Political only"], correct: 0},
+  {question: "Which group is often excluded from water governance structures?", options: ["A. Men", "B. Women", "C. Children", "D. Elders"], correct: 1},
+  {question: "The Sustainable Development Goals (SDGs) that directly address gender and water are:", options: ["A. SDG 1 and 2", "B. SDG 3 and 4", "C. SDG 5 and SDG 6", "D. SDG 7 and 8"], correct: 2},
+  {question: "What does “gender-sensitive water governance” mean?", options: ["A. Ignoring gender", "B. Policies that include both men and women fairly in decision-making about water", "C. Only women decide", "D. Men only"], correct: 1},
+  {question: "Which organization promotes gender equality and water sustainability globally?", options: ["A. UN Women", "B. WHO", "C. IMF", "D. World Bank"], correct: 0},
+  {question: "What is one major impact of water scarcity on women and girls?", options: ["A. More free time", "B. Increased education", "C. No impact", "D. It limits their education and economic opportunities"], correct: 3},
+  {question: "Why is gender-disaggregated data important?", options: ["A. For decoration", "B. It helps understand differences in access and control over water between men and women", "C. To reduce data", "D. Only for men"], correct: 1},
+  {question: "Women’s “triple role” refers to their involvement in:", options: ["A. Politics only", "B. Sports", "C. Productive, reproductive, and community activities", "D. Education only"], correct: 2},
+  {question: "Which of the following is NOT a waterborne disease?", options: ["A. Cholera", "B. Typhoid", "C. Hepatitis A", "D. Malaria"], correct: 3},
+  {question: "Cholera is caused by:", options: ["A. Salmonella typhi", "B. Vibrio cholerae", "C. Hepatitis virus", "D. Giardia lamblia"], correct: 1},
+  {question: "The parasite responsible for Giardiasis is:", options: ["A. Cryptosporidium", "B. Shigella", "C. Giardia lamblia", "D. Amoeba proteus"], correct: 2},
+  {question: "Waterborne diseases are mainly transmitted through:", options: ["A. Air", "B. Contaminated water", "C. Mosquito bites", "D. Soil"], correct: 1},
+  {question: "A major public health effect of dysentery is:", options: ["A. Liver cancer", "B. Malnutrition and child mortality", "C. Deafness", "D. Skin irritation"], correct: 1},
+  {question: "Safe water storage includes:", options: ["A. Using dirty containers", "B. Leaving tanks open", "C. Using covered and clean containers", "D. Keeping water beside waste dumps"], correct: 2},
+  {question: "Which strategy focuses on early warning systems and water testing?", options: ["A. Sanitation", "B. Surveillance and monitoring", "C. Hygiene promotion", "D. Vaccination"], correct: 1},
+  {question: "Women in marginalized communities often suffer more from water problems because:", options: ["A. They do not like water", "B. They are primary water collectors", "C. They don’t work", "D. They avoid hygiene practices"], correct: 1},
+  {question: "What does WASH stand for?", options: ["A. Water, Agriculture, Shelter, Health", "B. Water, Sanitation, Hygiene", "C. Waste, Air, Soil, Health", "D. Water, Services, Health"], correct: 1},
+  {question: "Which organization runs WASH programs in over 190 countries?", options: ["A. WaterAid", "B. UNICEF", "C. CDC", "D. UNDP"], correct: 1},
+  {question: "One major benefit of WASH initiatives is:", options: ["A. Increased migration", "B. Reduction in waterborne diseases", "C. Increased school fees", "D. More waste generation"], correct: 1},
+  {question: "A community-based WASH approach that uses “triggering” is called:", options: ["A. PHAST", "B. CHC", "C. CLTS", "D. SDG-WASH"], correct: 2},
+  {question: "Which WASH approach uses weekly health education meetings?", options: ["A. CHC", "B. CLTS", "C. PHAST", "D. WHO-WASH"], correct: 0},
+  {question: "The Participatory Hygiene and Sanitation Transformation method is:", options: ["A. Top-down", "B. Government-only", "C. Community-based and participatory", "D. Military-based"], correct: 2},
+  {question: "Integrating gender into WASH programming ensures:", options: ["A. More men fetch water", "B. Safer facilities for women and girls", "C. Higher taxes", "D. More waste production"], correct: 1},
+  {question: "Lack of proper WASH services mostly affects:", options: ["A. Billionaires", "B. Highly urbanized cities only", "C. Remote and marginalized communities", "D. Tourists"], correct: 2},
+  {question: "Gender equity in water governance means:", options: ["A. Treating everyone exactly the same", "B. Fair distribution of opportunities while accounting for historical disadvantages", "C. Giving men priority in decision-making", "D. Ignoring social differences"], correct: 1},
+  {question: "Which stage on the Gender Equality Spectrum actively changes unequal gender norms and power relations?", options: ["A. Gender-unequal", "B. Gender-blind", "C. Gender-sensitive", "D. Gender-transformative"], correct: 3},
+  {question: "One of the Dublin Principles states that:", options: ["A. Water should be free for all commercial uses", "B. Water development should be participatory and involve users, planners and policy-makers", "C. Water is infinite and needs no management", "D. Water governance should exclude communities"], correct: 1},
+  {question: "Gender-disaggregated data is important because it:", options: ["A. Reduces paperwork", "B. Helps understand differences in access and responsibility for water between sexes", "C. Is only used for statistics courses", "D. Replaces community consultations"], correct: 1},
+  {question: "Which country example required at least one-third female beneficiaries in public works that benefit water security?", options: ["A. Bangladesh", "B. Kenya", "C. India (MGNREGA)", "D. Peru"], correct: 2},
+  {question: "A common challenge to implementing gender policies is:", options: ["A. Excessive funding", "B. Deep-rooted sociocultural norms that limit women’s participation", "C. Too much political will", "D. Surplus of sex-disaggregated data"], correct: 1},
+  {question: "The main goal of WASH initiatives is to:", options: ["A. Increase pollution", "B. Improve access to safe water, sanitation, and hygiene to promote health", "C. Reduce education", "D. Promote diseases"], correct: 1},
+  {question: "CLTS aims to achieve:", options: ["A. More open defecation", "B. Open Defecation Free (ODF) communities through behavior change", "C. Less hygiene", "D. Urban focus only"], correct: 1},
+  {question: "One problem girls face in schools with poor WASH is:", options: ["A. More attendance", "B. Missing classes during menstruation due to lack of private toilets", "C. Better health", "D. No impact"], correct: 1},
+  {question: "Gender-sensitive water governance aims to:", options: ["A. Exclude women", "B. Ensure equal participation of men and women in water decisions", "C. Favor men", "D. Ignore SDGs"], correct: 1},
+  {question: "Why should women be included in water management decisions?", options: ["A. They are irrelevant", "B. They are primary users and managers, improving project success", "C. Only men decide", "D. No reason"], correct: 1},
+  {question: "What is one benefit of integrating gender into WASH?", options: ["A. Increased risks", "B. Safer facilities and better maintenance", "C. More diseases", "D. Less participation"], correct: 1},
+  {question: "Waterborne diseases cause:", options: ["A. No harm", "B. High morbidity, mortality, and economic loss", "C. Better health", "D. Only minor issues"], correct: 1}
+];
+
+let userAnswers = new Array(questions.length).fill(-1); // -1 means not answered
+let currentQuestion = 0;
+let timeLeft = 10 * 60; // 10 minutes in seconds
+let timerInterval;
+let candidateName = "";
+
+const startScreen = document.getElementById("start-screen");
+const quizScreen = document.getElementById("quiz-screen");
+const resultScreen = document.getElementById("result");
+
+const candidateInput = document.getElementById("candidateName");
+const startBtn = document.getElementById("startBtn");
+
+const timerDisplay = document.getElementById("timer");
+const qNumDisplay = document.getElementById("qNum");
+const questionText = document.getElementById("questionText");
+const optionsContainer = document.getElementById("options");
+const prevBtn = document.getElementById("prevBtn");
+const nextBtn = document.getElementById("nextBtn");
+
+const resultNameEl = document.getElementById("resultName");
+const scoreTextEl = document.getElementById("scoreText");
+const messageEl = document.getElementById("message");
+const timeUsedEl = document.getElementById("timeUsed");
+
+startBtn.addEventListener("click", startExam);
+
+function startExam() {
+  candidateName = candidateInput.value.trim();
+  if (!candidateName) {
+    alert("Please enter your full name!");
+    return;
+  }
+  startScreen.style.display = "none";
+  quizScreen.style.display = "block";
+  startTimer();
+  loadQuestion();
+}
+
+function startTimer() {
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    const minutes = Math.floor(timeLeft / 60);
+    const seconds = timeLeft % 60;
+    timerDisplay.textContent = `${minutes}:${seconds < 10 ? "0" : ""}${seconds}`;
+
+    if (timeLeft <= 120) {
+      timerDisplay.classList.add("warning");
+    }
+
+    if (timeLeft <= 0) {
+      clearInterval(timerInterval);
+      submitExam();
+    }
+  }, 1000);
+}
+
+function loadQuestion() {
+  const q = questions[currentQuestion];
+  qNumDisplay.textContent = `Question ${currentQuestion + 1} of ${questions.length}`;
+  questionText.textContent = q.question;
+  optionsContainer.innerHTML = "";
+
+  q.options.forEach((option, index) => {
+    const optDiv = document.createElement("div");
+    optDiv.classList.add("option");
+    optDiv.innerHTML = `<span class="option-letter">${String.fromCharCode(65 + index)}.</span> ${option.substring(3)}`;
+
+    if (userAnswers[currentQuestion] === index) {
+      optDiv.classList.add("selected");
+    }
+
+    optDiv.addEventListener("click", () => {
+      userAnswers[currentQuestion] = index;
+      document.querySelectorAll(".option").forEach(el => el.classList.remove("selected"));
+      optDiv.classList.add("selected");
+    });
+
+    optionsContainer.appendChild(optDiv);
+  });
+
+  prevBtn.disabled = currentQuestion === 0;
+  nextBtn.textContent = currentQuestion === questions.length - 1 ? "Submit" : "Next →";
+}
+
+prevBtn.addEventListener("click", () => {
+  if (currentQuestion > 0) {
+    currentQuestion--;
+    loadQuestion();
+  }
+});
+
+nextBtn.addEventListener("click", () => {
+  if (currentQuestion < questions.length - 1) {
+    currentQuestion++;
+    loadQuestion();
+  } else {
+    submitExam();
+  }
+});
+
+function submitExam() {
+  clearInterval(timerInterval);
+  quizScreen.style.display = "none";
+  resultScreen.style.display = "block";
+
+  let score = 0;
+  userAnswers.forEach((answer, index) => {
+    if (answer === questions[index].correct) score++;
+  });
+
+  const percentage = Math.round((score / questions.length) * 100);
+  let message = percentage >= 70 ? "Excellent Performance! 🌟" :
+                percentage >= 50 ? "Good Effort! 👍 Keep it up!" :
+                "More Practice Needed 💪 You can do better!";
+
+  resultNameEl.textContent = candidateName;
+  scoreTextEl.textContent = `${score} / ${questions.length} (${percentage}%)`;
+  scoreTextEl.className = "score " + (percentage >= 70 ? "good" : percentage >= 50 ? "average" : "poor");
+  messageEl.textContent = message;
+
+  const minutesUsed = Math.floor((600 - timeLeft) / 60);
+  const secondsUsed = (600 - timeLeft) % 60;
+  timeUsedEl.textContent = `${minutesUsed} min ${secondsUsed} sec`;
+}
+</script>
+</body>
+  </html>
